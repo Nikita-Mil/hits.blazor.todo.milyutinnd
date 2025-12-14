@@ -1,0 +1,470 @@
+﻿@page "/products"
+@using TheFinalProject.Models
+@using TheFinalProject.Services
+@inject CartService CartService
+
+<div class="lux-page">
+
+    <h1 class="fw-bold gold mb-4">Коллекция </h1>
+
+    <p class="mb-4">
+        Баланс: <span class="gold">@CartService.Balance ₽</span>
+    </p>
+
+
+    @if (!string.IsNullOrEmpty(balanceError))
+    {
+        <div class="alert alert-danger text-center">
+            @balanceError
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <button class="btn btn-primary me-3" @onclick="ShowClothes">
+            Одежда
+        </button>
+        <button class="btn btn-primary me-3" @onclick="ShowShoes">
+            Обувь
+        </button>
+        <button class="btn btn-primary" @onclick="ShowAccessories">
+            Аксессуары
+        </button>
+    </div>
+
+    @if (showClothes || showShoes || showAccessories)
+    {
+        <div class="d-flex justify-content-center mt-4">
+            <input class="form-control w-50 me-2"
+                   placeholder="Введите название товара"
+                   @bind="searchText" />
+
+            <button class="btn btn-outline-primary"
+                    @onclick="Search">
+                Найти
+            </button>
+        </div>
+    }
+
+    @if (showClothes)
+    {
+        <div class="mt-4">
+            @foreach (var item in filteredClothes)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                    <span>@item.Name — @item.Price руб.</span>
+                    <button class="btn btn-success btn-sm"
+                            @onclick="() => AddToCart(item)">
+                        Добавить в корзину
+                    </button>
+
+                </div>
+            }
+        </div>
+    }
+
+    @if (showShoes)
+    {
+        <div class="mt-4">
+            @foreach (var item in filteredShoes)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                    <span>@item.Name — @item.Price руб.</span>
+                    <button class="btn btn-success btn-sm"
+                            @onclick="() => AddToCart(item)">
+                        Добавить в корзину
+                    </button>
+
+                </div>
+            }
+        </div>
+    }
+
+    @if (showAccessories)
+    {
+        <div class="mt-4">
+            @foreach (var item in filteredAccessories)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                    <span>@item.Name — @item.Price руб.</span>
+                    <button class="btn btn-success btn-sm"
+                            @onclick="() => AddToCart(item)">
+                        Добавить в корзину
+                    </button>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    // ===== ФЛАГИ =====
+    private bool showClothes = false;
+    private bool showShoes = false;
+    private bool showAccessories = false;
+
+    // ===== ПОИСК =====
+    private string searchText = string.Empty;
+
+    // ===== ОТОБРАЖАЕМЫЕ СПИСКИ =====
+    private (string Name, string Price)[] filteredClothes;
+    private (string Name, string Price)[] filteredShoes;
+    private (string Name, string Price)[] filteredAccessories;
+
+    protected override void OnInitialized()
+    {
+        filteredClothes = clothes;
+        filteredShoes = shoes;
+        filteredAccessories = accessories;
+    }
+
+    // ===== ПЕРЕКЛЮЧЕНИЕ КАТЕГОРИЙ =====
+    private void ShowClothes()
+    {
+        showClothes = true;
+        showShoes = false;
+        showAccessories = false;
+        searchText = string.Empty;
+        filteredClothes = clothes;
+    }
+
+    private void ShowShoes()
+    {
+        showClothes = false;
+        showShoes = true;
+        showAccessories = false;
+        searchText = string.Empty;
+        filteredShoes = shoes;
+    }
+
+    private void ShowAccessories()
+    {
+        showClothes = false;
+        showShoes = false;
+        showAccessories = true;
+        searchText = string.Empty;
+        filteredAccessories = accessories;
+    }
+
+    // ===== ПОИСК =====
+    private void Search()
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            filteredClothes = clothes;
+            filteredShoes = shoes;
+            filteredAccessories = accessories;
+            return;
+        }
+
+        var text = searchText.ToLower();
+
+        if (showClothes)
+            filteredClothes = clothes.Where(x => x.Name.ToLower().Contains(text)).ToArray();
+
+        if (showShoes)
+            filteredShoes = shoes.Where(x => x.Name.ToLower().Contains(text)).ToArray();
+
+        if (showAccessories)
+            filteredAccessories = accessories.Where(x => x.Name.ToLower().Contains(text)).ToArray();
+    }
+
+    // ===== ДАННЫЕ =====
+
+    private readonly (string Name, string Price)[] clothes =
+    {
+        ("Куртка Moncler", "250 000"),
+        ("Кофта Gucci", "120 000"),
+        ("Джинсы Levi’s", "7 500"),
+        ("Рубашка Ralph Lauren", "15 000"),
+        ("Футболка Supreme", "18 000"),
+        ("Штаны Nike Tech", "9 000"),
+        ("Пуховик Canada Goose", "140 000"),
+        ("Худи Nike", "5 500"),
+        ("Кожаная куртка Balmain", "350 000"),
+        ("Футболка Uniqlo", "1 900"),
+        ("Рубашка Zara", "3 500"),
+        ("Джинсы Wrangler", "4 800"),
+        ("Леггинсы Lululemon", "12 000"),
+        ("Футболка Balenciaga", "55 000"),
+        ("Свитер Tommy Hilfiger", "14 000"),
+        ("Платье Dior", "320 000"),
+        ("Брюки Armani", "25 000"),
+        ("Толстовка Off-White", "85 000"),
+        ("Купальник Chanel", "70 000"),
+        ("Пальто Max Mara", "180 000"),
+        ("Костюм спортивный Nike", "12 000"),
+        ("Шорты Lacoste", "8 000"),
+        ("Плащ Burberry", "160 000"),
+        ("Юбка Miu Miu", "65 000"),
+        ("Боди Versace", "45 000"),
+        ("Жилет The North Face", "22 000"),
+        ("Белье Calvin Klein", "6 000"),
+        ("Костюм деловой Hugo Boss", "60 000"),
+        ("Ветровка Stone Island", "75 000"),
+        ("Куртка Alpha Industries", "18 000"),
+        ("Свитер Uniqlo", "3 500"),
+        ("Футболка Versace", "40 000"),
+        ("Рубашка Boss", "20 000"),
+        ("Брюки Diesel", "18 000"),
+        ("Пиджак Zegna", "120 000"),
+        ("Термобелье Norfin", "4 000"),
+        ("Куртка Columbia", "16 000"),
+        ("Платье H&M", "3 000"),
+        ("Блузка Mango", "5 000"),
+        ("Костюм спортивный Adidas", "10 000"),
+        ("Пальто Mackage", "95 000"),
+        ("Купальник Victoria's Secret", "8 000"),
+        ("Куртка Bogner", "110 000"),
+        ("Платье Valentino", "280 000"),
+        ("Брюки Massimo Dutti", "6 000"),
+        ("Свитер Lacoste", "12 000"),
+        ("Футболка Givenchy", "50 000"),
+        ("Куртка Superdry", "13 000"),
+        ("Пиджак Burberry", "140 000"),
+        ("Шорты Adidas", "3 500"),
+        ("Куртка Helly Hansen", "20 000"),
+        ("Платье Zara", "5 000"),
+        ("Брюки Guess", "9 000"),
+        ("Толстовка Champion", "6 000"),
+        ("Куртка Mammut", "25 000"),
+        ("Свитер Kenzo", "45 000"),
+        ("Футболка Saint Laurent", "40 000"),
+        ("Брюки Tom Ford", "85 000"),
+        ("Пиджак Dolce & Gabbana", "150 000"),
+        ("Куртка Parajumpers", "80 000"),
+        ("Костюм спортивный Reebok", "9 000"),
+        ("Свитер Moschino", "55 000"),
+        ("Куртка Prada", "220 000"),
+        ("Платье Dolce & Gabbana", "350 000"),
+        ("Брюки Philipp Plein", "70 000"),
+        ("Куртка Burberry", "190 000"),
+        ("Худи Nike", "5 500")
+    };
+
+    private readonly (string Name, string Price)[] shoes =
+    {
+        ("Кроссовки Adidas Yeezy Boost", "35 000"),
+        ("Кроссовки Nike Air Force 1", "11 000"),
+        ("Ботинки Dr. Martens 1460", "15 000"),
+        ("Кроссовки Converse Chuck Taylor All Star", "5 000"),
+        ("Кроссовки Vans Old Skool", "6 000"),
+        ("Ботильоны Jimmy Choo Anouk", "70 000"),
+        ("Кроссовки Puma Suede", "5 500"),
+        ("Кроссовки New Balance 574", "7 000"),
+        ("Кроссовки Alexander McQueen Oversized", "65 000"),
+        ("Ботинки Timberland 6-Inch Premium", "15 000"),
+        ("Кроссовки Air Jordan 1 Retro", "20 000"),
+        ("Кроссовки Salomon XT-6", "12 000"),
+        ("Кроссовки Y-3 Qasa High", "25 000"),
+        ("Кроссовки Reebok Classic Leather", "4 500"),
+        ("Кроссовки Balenciaga Triple S", "80 000"),
+        ("Туфли Gucci Princetown", "55 000"),
+        ("Сапоги UGG Classic Short", "12 000"),
+        ("Кроссовки Nike Dunk Low", "10 000"),
+        ("Лоферы Gucci Horsebit", "60 000"),
+        ("Кроссовки Adidas Ultraboost", "14 000"),
+        ("Туфли Christian Louboutin Pigalle", "90 000"),
+        ("Кроссовки Off-White Out Of Office", "75 000"),
+        ("Ботинки Saint Laurent Wyatt", "110 000"),
+        ("Кроссовки Nike Air Max 97", "13 000"),
+        ("Сандалии Birkenstock Arizona", "8 000"),
+        ("Кроссовки Adidas Stan Smith", "6 500"),
+        ("Ботинки Balenciaga Defender", "120 000"),
+        ("Кроссовки Nike Blazer Mid", "9 000"),
+        ("Туфли Prada Monolith", "85 000"),
+        ("Кроссовки Asics Gel-Kayano", "11 500"),
+        ("Ботильоны Chanel Ankle Boots", "180 000"),
+        ("Кроссовки Nike Air Jordan 4", "22 000"),
+        ("Лоферы Tod's Gommino", "40 000"),
+        ("Кроссовки Adidas Gazelle", "7 500"),
+        ("Туфли Manolo Blahnik Hangisi", "250 000"),
+        ("Кроссовки Nike Air Max 270", "12 500"),
+        ("Ботинки Burberry Leather Boots", "95 000"),
+        ("Кроссовки Fila Disruptor", "5 000"),
+        ("Сандалии Valentino Rockstud", "70 000"),
+        ("Кроссовки Nike Air Jordan 11", "25 000"),
+        ("Туфли Jimmy Choo Romy", "60 000"),
+        ("Кроссовки Adidas Superstar", "6 000"),
+        ("Ботинки Givenchy Knee-High Boots", "140 000"),
+        ("Кроссовки Nike Air Jordan 3", "21 000"),
+        ("Туфли Roger Vivier Belle Vivier", "75 000"),
+        ("Кроссовки Balenciaga Speed Trainer", "55 000"),
+        ("Ботинки Versace Chain Reaction", "130 000"),
+        ("Кроссовки Nike Air Jordan 5", "23 000"),
+        ("Туфли Stuart Weitzman Nudist", "45 000"),
+        ("Кроссовки Adidas NMD_R1", "10 500"),
+        ("Сапоги Louis Vuitton Leather Boots", "200 000"),
+        ("Кроссовки Nike Air Jordan 6", "24 000"),
+        ("Туфли Salvatore Ferragamo Vara", "50 000"),
+        ("Кроссовки Balenciaga Track", "90 000"),
+        ("Ботинки Dr. Martens", "15 000")
+    };
+
+    private readonly (string Name, string Price)[] accessories =
+    {
+        ("Рюкзак Prada Nylon Backpack", "90 000"),
+        ("Кепка New Era 9FIFTY", "4 500"),
+        ("Галстук Hermès Silk Tie", "25 000"),
+        ("Шарф Louis Vuitton Monogram", "40 000"),
+        ("Белье Calvin Klein Cotton Boxer", "6 000"),
+        ("Перчатки Gucci Leather Gloves", "35 000"),
+        ("Сумка Michael Kors Jet Set Crossbody", "30 000"),
+        ("Кольцо Cartier Love Ring", "300 000"),
+        ("Очки Ray-Ban Aviator", "12 000"),
+        ("Часы Rolex Submariner", "1 200 000"),
+        ("Зонт Burberry Check Umbrella", "35 000"),
+        ("Пояс Gucci GG Belt", "45 000"),
+        ("Носки Burberry Check Socks", "7 000"),
+        ("Клатч Chanel Classic Flap", "250 000"),
+        ("Носки Gucci Logo Socks", "8 000"),
+        ("Носки Happy Socks Colorful", "1 200"),
+        ("Шапка Moncler Beanie", "25 000"),
+        ("Перчатки Prada Leather Gloves", "50 000"),
+        ("Рюкзак Herschel Little America", "7 000"),
+        ("Сумка Longchamp Le Pliage", "25 000"),
+        ("Шарф Moncler Logo Scarf", "30 000"),
+        ("Кепка Gucci Web Cap", "30 000"),
+        ("Сумка Furla Metropolis", "35 000"),
+        ("Шарф Louis Vuitton Wool Scarf", "40 000"),
+        ("Сумка Celine Triomphe", "180 000"),
+        ("Ремень Hermès H Buckle", "55 000"),
+        ("Очки Dior So Real Sunglasses", "20 000"),
+        ("Часы Cartier Tank", "450 000"),
+        ("Кошелек Louis Vuitton Wallet", "30 000"),
+        ("Шляпа Borsalino Fedora", "40 000"),
+        ("Браслет Pandora Charm Bracelet", "15 000"),
+        ("Портмоне Prada Saffiano", "45 000"),
+        ("Очки Gucci Oversized Sunglasses", "25 000"),
+        ("Часы Omega Seamaster", "600 000"),
+        ("Сумка Chloe Drew", "120 000"),
+        ("Шарф Burberry Cashmere Scarf", "50 000"),
+        ("Ремень Versace Medusa Belt", "35 000"),
+        ("Очки Prada Linea Rossa", "22 000"),
+        ("Часы Tag Heuer Carrera", "350 000"),
+        ("Сумка Saint Laurent Sac De Jour", "200 000"),
+        ("Шапка Acne Studios Fisherman Beanie", "8 000"),
+        ("Кошелек Chanel Card Holder", "35 000"),
+        ("Браслет Cartier Juste Un Clou", "280 000"),
+        ("Очки Balenciaga Square Sunglasses", "18 000"),
+        ("Часы Audemars Piguet Royal Oak", "2 500 000"),
+        ("Сумка Bottega Veneta Pouch", "150 000"),
+        ("Шарф Fendi Zucca Print", "45 000"),
+        ("Ремень Louis Vuitton Initiales", "40 000"),
+        ("Очки Tom Ford FT Sunglasses", "30 000"),
+        ("Часы Breitling Navitimer", "800 000"),
+        ("Сумка Valentino Rockstud", "180 000"),
+        ("Шапка Moncler Logo Cap", "22 000"),
+        ("Кошелек Gucci Marmont", "40 000"),
+        ("Часы Rolex", "1 200 000")
+    };
+    private string balanceError;
+
+    private void AddToCart((string Name, string Price) item)
+    {
+        balanceError = null;
+
+        var price = decimal.Parse(item.Price.Replace(" ", ""));
+
+        var product = new Product
+        {
+            Name = item.Name,
+            Price = price
+        };
+
+        var success = CartService.TryAddToCart(product);
+
+        if (!success)
+        {
+            balanceError = "Недостаточно средств для покупки этого товара";
+        }
+    }
+}
+
+<style>
+    .lux-page {
+        min-height: 85vh;
+        background: linear-gradient(135deg, #0b0b0b, #1a1a1a);
+        color: white;
+        padding: 60px 20px;
+        animation: pageFade 0.6s ease;
+    }
+
+    .gold {
+        color: #c9a24d;
+        font-weight: bold;
+    }
+
+    .border.rounded {
+        background-color: #111;
+        border: 1px solid #2a2a2a !important;
+        border-radius: 16px !important;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease;
+    }
+
+        .border.rounded:hover {
+            transform: translateY(-6px);
+        }
+
+    .btn-success {
+        background-color: #c9a24d !important;
+        border: none !important;
+        color: black !important;
+        font-weight: bold;
+    }
+
+        .btn-success:hover {
+            background-color: #e5c06a !important;
+            color: black !important;
+        }
+
+    @@keyframes pageFade {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .btn-primary {
+        background-color: #c9a24d !important;
+        border: none !important;
+        color: black !important;
+        font-weight: bold;
+    }
+
+        .btn-primary:hover {
+            background-color: #e5c06a !important;
+            color: black !important;
+        }
+
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: #c9a24d !important;
+            color: black !important;
+            box-shadow: 0 0 0 0.2rem rgba(201, 162, 77, 0.4) !important;
+        }
+
+    .btn-outline-primary {
+        border: 2px solid #c9a24d !important;
+        color: #c9a24d !important;
+        font-weight: bold;
+        background-color: transparent !important;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: #c9a24d !important;
+            color: black !important;
+        }
+
+        .btn-outline-primary:focus,
+        .btn-outline-primary:active {
+            background-color: #c9a24d !important;
+            color: black !important;
+            box-shadow: 0 0 0 0.2rem rgba(201, 162, 77, 0.4) !important;
+        }
+
+</style>

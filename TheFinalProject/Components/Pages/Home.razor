@@ -1,0 +1,144 @@
+﻿@page "/"
+@inject NavigationManager Navigation
+
+<style>
+    .lux-bg {
+        background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+        color: white;
+        padding: 80px 20px;
+    }
+
+    .lux-title {
+        font-size: 3rem;
+        letter-spacing: 2px;
+    }
+
+    .lux-subtitle {
+        color: #cfcfcf;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .lux-btn {
+        background-color: #c9a24d;
+        border: none;
+        color: black;
+        font-weight: bold;
+    }
+
+        .lux-btn:hover {
+            background-color: #e0b85e;
+            color: black;
+        }
+
+    .fade-in {
+        animation: fadeIn 1.5s ease-in-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .product-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+    .brand {
+        letter-spacing: 1px;
+        font-size: 0.85rem;
+        color: #999;
+    }
+</style>
+
+<!-- HERO -->
+<div class="lux-bg text-center fade-in">
+    <h1 class="lux-title fw-bold">ATRIUM</h1>
+    <p class="lux-subtitle mt-3">
+        Пространство премиальной одежды, обуви и аксессуаров
+        от культовых мировых брендов
+    </p>
+
+    <button class="btn lux-btn btn-lg mt-4 px-5"
+            @onclick="GoToProducts">
+        Перейти к коллекции
+    </button>
+</div>
+
+<!-- ПРЕИМУЩЕСТВА -->
+<div class="container text-center my-5 fade-in">
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <h5 class="fw-bold">Премиум бренды</h5>
+            <p class="text-muted">
+                Moncler, Prada, Rolex, Supreme и другие
+            </p>
+        </div>
+        <div class="col-md-4 mb-3">
+            <h5 class="fw-bold">Гарантия подлинности</h5>
+            <p class="text-muted">
+                Только оригинальные товары
+            </p>
+        </div>
+        <div class="col-md-4 mb-3">
+            <h5 class="fw-bold">История покупок</h5>
+            <p class="text-muted">
+                Все заказы сохраняются в вашем профиле
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- БАННЕРЫ ТОВАРОВ -->
+<div class="container my-5 fade-in">
+    <h3 class="text-center fw-bold mb-4">Избранные товары</h3>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="border rounded p-3 product-card h-100">
+                <p class="brand">MONCLER</p>
+                <h5>Пуховик</h5>
+                <p class="text-muted">Итальянский люкс для зимы</p>
+                <p class="fw-bold">250 000 ₽</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="border rounded p-3 product-card h-100">
+                <p class="brand">ROLEX</p>
+                <h5>Часы Submariner</h5>
+                <p class="text-muted">Икона статуса и точности</p>
+                <p class="fw-bold">1 200 000 ₽</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="border rounded p-3 product-card h-100">
+                <p class="brand">PRADA</p>
+                <h5>Рюкзак</h5>
+                <p class="text-muted">Минимализм и премиум</p>
+                <p class="fw-bold">90 000 ₽</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private void GoToProducts()
+    {
+        Navigation.NavigateTo("/products");
+    }
+}

@@ -1,0 +1,136 @@
+﻿@page "/work"
+@inject CartService CartService
+
+<style>
+    .work-bg {
+        min-height: 80vh;
+        background: linear-gradient(135deg, #0b0b0b, #1a1a1a);
+        color: white;
+        padding: 80px 20px;
+    }
+
+    .work-card {
+        max-width: 500px;
+        margin: auto;
+        background-color: #111;
+        border: 1px solid #2a2a2a;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        animation: fadeIn 0.8s ease;
+    }
+
+    .gold-text {
+        color: #c9a24d;
+        letter-spacing: 2px;
+    }
+
+    .balance {
+        font-size: 1.3rem;
+    }
+
+    .work-btn {
+        background-color: #c9a24d;
+        color: black;
+        font-weight: bold;
+        border: none;
+        padding: 12px 30px;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+        .work-btn:hover {
+            background-color: #e5c06a;
+            transform: scale(1.05);
+        }
+
+    .reward {
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: #c9a24d;
+        margin-top: 20px;
+        animation: pop 0.5s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pop {
+        0% {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="work-bg text-center">
+    <div class="work-card">
+
+        <h2 class="gold-text fw-bold mb-3">Взлом Binance</h2>
+
+        <p class="text-muted mb-4">
+            Взломайте криптобиржу для получения средств
+        </p>
+
+        <p class="balance mb-4">
+            Баланс: <span class="gold-text">@CartService.Balance ₽</span>
+        </p>
+
+        <button class="work-btn"
+                @onclick="WorkClick"
+                disabled="@isWorking">
+            @if (isWorking)
+            {
+                <span>Идет взлом...</span>
+            }
+            else
+            {
+                <span>Взломать</span>
+            }
+        </button>
+
+        @if (earnedAmount > 0)
+        {
+            <div class="reward">
+                +@earnedAmount ₽
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool isWorking;
+    private int earnedAmount;
+    private readonly Random random = new();
+
+    private async Task WorkClick()
+    {
+        isWorking = true;
+        earnedAmount = 0;
+        StateHasChanged();
+
+        await Task.Delay(1500); // имитация "работы"
+
+        earnedAmount = random.Next(55_000, 90_001);
+
+        CartService.GetType()
+            .GetProperty("Balance")!
+            .SetValue(CartService, CartService.Balance + earnedAmount);
+
+        isWorking = false;
+    }
+}

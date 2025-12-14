@@ -1,0 +1,90 @@
+﻿@page "/orders"
+@inject ShopDbContext db
+
+<style>
+    .lux-page {
+        min-height: 85vh;
+        background: linear-gradient(135deg, #0b0b0b, #1a1a1a);
+        color: white;
+        padding: 60px 20px;
+        animation: pageFade 0.6s ease;
+    }
+
+    .lux-card {
+        background-color: #111;
+        border: 1px solid #2a2a2a;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease;
+    }
+
+        .lux-card:hover {
+            transform: translateY(-6px);
+        }
+
+    .gold {
+        color: #c9a24d;
+    }
+
+    @@keyframes pageFade {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="lux-page">
+
+    <h1 class="gold fw-bold mb-4 text-center">
+        История покупок
+    </h1>
+
+    @if (!db.Orders.Any())
+    {
+        <p class="text-center text-muted fst-italic">
+            История пуста
+        </p>
+    }
+    else
+    {
+        @foreach (var order in db.Orders.OrderByDescending(o => o.OrderDate))
+        {
+            <div class="lux-card">
+                <p>
+                    <strong>Заказ №@order.Id</strong>
+                </p>
+
+                <p class="text-muted">
+                    @order.OrderDate
+                </p>
+
+                @if (order.Products != null && order.Products.Any())
+                {
+                    <ul class="mb-3">
+                        @foreach (var product in order.Products)
+                        {
+                            <li>@product.Name — @product.Price ₽</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic">
+                        Товары недоступны
+                    </p>
+                }
+
+                <p class="fw-bold">
+                    Итого:
+                    <span class="gold">@order.TotalPrice ₽</span>
+                </p>
+            </div>
+        }
+    }
+</div>

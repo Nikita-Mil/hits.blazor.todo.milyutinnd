@@ -1,0 +1,210 @@
+﻿@page "/cart"
+@using TheFinalProject.Services
+@using TheFinalProject.Models
+@inject CartService CartService
+@inject ShopDbContext db
+@inject NavigationManager Navigation
+
+<style>
+    .lux-page {
+        min-height: 85vh;
+        background: linear-gradient(135deg, #0b0b0b, #1a1a1a);
+        color: white;
+        padding: 60px 20px;
+        animation: pageFade 0.6s ease;
+    }
+
+    .lux-card {
+        background-color: #111;
+        border: 1px solid #2a2a2a;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease;
+    }
+
+        .lux-card:hover {
+            transform: translateY(-6px);
+        }
+
+    .gold {
+        color: #c9a24d;
+    }
+
+    .lux-btn {
+        background-color: #c9a24d;
+        color: black;
+        font-weight: bold;
+        border: none;
+    }
+
+        .lux-btn:hover {
+            background-color: #e5c06a;
+            color: black;
+        }
+
+    @@keyframes pageFade {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="lux-page">
+
+    <h1 class="gold fw-bold mb-3 text-center">Корзина </h1>
+
+    <p class="text-center mb-4">
+        Баланс: <span class="gold">@CartService.Balance ₽</span>
+    </p>
+
+    @if (purchaseSuccess)
+    {
+        <div class="alert alert-success text-center">
+            Приобретено
+        </div>
+    }
+
+    @if (!CartService.CartItems.Any())
+    {
+        <p class="text-center text-muted fst-italic">
+            Корзина пуста
+        </p>
+    }
+    else
+    {
+        @foreach (var group in CartService.CartItems.GroupBy(x => x.Name))
+        {
+            var item = group.First();
+            var quantity = group.Count();
+
+            <div class="lux-card d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>@item.Name</strong>
+                    <div class="text-muted">@item.Price ₽</div>
+                </div>
+
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-light me-2"
+                            @onclick="() => Decrease(item)">
+                        −
+                    </button>
+
+                    <span class="fw-bold me-2">@quantity</span>
+
+                    <button class="btn btn-sm btn-outline-light me-3"
+                            @onclick="() => Increase(item)">
+                        +
+                    </button>
+
+                    <button class="btn btn-sm btn-outline-danger"
+                            @onclick="() => RemoveAll(item)">
+                        ✕
+                    </button>
+                </div>
+            </div>
+        }
+
+        <div class="lux-card mt-4">
+            <h4>
+                Итого: <span class="gold">@CartService.GetTotal() ₽</span>
+            </h4>
+
+            <div class="mt-3">
+                <button class="btn btn-danger me-2"
+                        @onclick="ClearCart">
+                    Очистить
+                </button>
+
+                <button class="btn lux-btn"
+                        @onclick="Purchase">
+                    Приобрести
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool purchaseSuccess = false;
+
+    private async Task Purchase()
+    {
+        if (!CartService.CartItems.Any())
+            return;
+
+        var order = CartService.CreateOrder();
+        db.Orders.Add(order);
+        db.SaveChanges();
+
+        CartService.ClearCart();
+
+        purchaseSuccess = true;
+        StateHasChanged();
+
+        await Task.Delay(3000);
+
+        purchaseSuccess = false;
+        Navigation.NavigateTo("/orders");
+    }
+
+    private void Increase(Product product)
+    {
+        if (CartService.Balance < product.Price)
+            return;
+
+        CartService.CartItems.Add(product);
+
+        CartService.GetType()
+            .GetProperty("Balance")!
+            .SetValue(CartService, CartService.Balance - product.Price);
+    }
+
+    private void Decrease(Product product)
+    {
+        var item = CartService.CartItems.FirstOrDefault(x => x.Name == product.Name);
+        if (item == null)
+            return;
+
+        CartService.CartItems.Remove(item);
+
+        CartService.GetType()
+            .GetProperty("Balance")!
+            .SetValue(CartService, CartService.Balance + product.Price);
+    }
+
+    private void RemoveAll(Product product)
+    {
+        var items = CartService.CartItems
+            .Where(x => x.Name == product.Name)
+            .ToList();
+
+        if (!items.Any())
+            return;
+
+        var refund = items.Sum(x => x.Price);
+
+        foreach (var i in items)
+            CartService.CartItems.Remove(i);
+
+        CartService.GetType()
+            .GetProperty("Balance")!
+            .SetValue(CartService, CartService.Balance + refund);
+    }
+
+    private void ClearCart()
+    {
+        var refund = CartService.CartItems.Sum(x => x.Price);
+
+        CartService.CartItems.Clear();
+
+        CartService.GetType()
+            .GetProperty("Balance")!
+            .SetValue(CartService, CartService.Balance + refund);
+    }
+}
